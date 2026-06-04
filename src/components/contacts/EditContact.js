@@ -1,52 +1,74 @@
-import React, { Component } from 'react';
-import { Consumer } from '../../context';
+import React, { useState, useEffect, useContext } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Context } from '../../context';
 import TextInputGroup from '../layout/TextInputGroup';
 
 import axios from 'axios';
 
-class EditContact extends Component {
-  state = {
-    name: '',
-    email: '',
-    phone: '',
-    errors: {},
-  };
-
-  async componentDidMount() {
-    const { id } = this.props.match.params;
-    const res = await axios.get(
-      `https://jsonplaceholder.typicode.com/users/${id}`
-    );
-    const contact = res.data;
-    this.setState({
-      name: contact.name,
-      email: contact.email,
-      phone: contact.phone,
-    });
+const styles = {
+  card: {
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    color: '#bc1e1e',
+    borderRadius: '15px',
+    boxShadow: '0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23)',
+    border: 'none',
+    transition: 'transform 0.3s ease'
+  },
+  header: {
+    fontSize: '1.5rem',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    borderBottom: '1px solid rgba(255,255,255,0.1)',
+    padding: '20px'
+  },
+  label: {
+    color: '#e0e0e0',
+    fontWeight: '500'
   }
-  onSubmit = async (dispatch, e) => {
+};
+
+
+const EditContact = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { dispatch } = useContext(Context);
+
+  useEffect(() => {
+    const fetchContact = async () => {
+      const res = await axios.get(
+        `https://jsonplaceholder.typicode.com/users/${id}`
+      );
+      const contact = res.data;
+      setName(contact.name);
+      setEmail(contact.email);
+      setPhone(contact.phone);
+    };
+    fetchContact();
+  }, [id]);
+
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const { name, email, phone } = this.state;
+
     // Check For Errors
     if (name === '') {
-      this.setState({ errors: { name: 'Name is required' } });
+      setErrors({ name: 'Name is required' });
       return;
     }
     if (email === '') {
-      this.setState({ errors: { email: 'Email is required' } });
+      setErrors({ email: 'Email is required' });
       return;
     }
     if (phone === '') {
-      this.setState({ errors: { phone: 'Phone is required' } });
+      setErrors({ phone: 'Phone is required' });
       return;
     }
 
-    const updContact = {
-      name,
-      email,
-      phone,
-    };
-    const { id } = this.props.match.params;
+    const updContact = { name, email, phone };
 
     const res = await axios.put(
       `https://jsonplaceholder.typicode.com/users/${id}`,
@@ -55,35 +77,25 @@ class EditContact extends Component {
     dispatch({ type: 'UPDATE_CONTACT', payload: res.data });
 
     // Clear State
-    this.setState({
-      name: '',
-      email: '',
-      phone: '',
-      errors: {},
-    });
+    setName('');
+    setEmail('');
+    setPhone('');
+    setErrors({});
 
-    this.props.history.push('/');
+    navigate('/');
   };
 
-  onChange = (e) => this.setState({ [e.target.name]: e.target.value });
-  render() {
-    const { name, email, phone, errors } = this.state;
-
-    return (
-      <Consumer>
-        {(value) => {
-          const { dispatch } = value;
-          return (
-            <div className="card mb-3">
-              <div className="card-header">Edit Contact</div>
-              <div className="card-body">
-                <form onSubmit={this.onSubmit.bind(this, dispatch)}>
+  return (
+    <div className="card mb-3">
+      <div className="card-header">Edit Contact</div>
+      <div className="card-body">
+        <form onSubmit={onSubmit}>
                   <TextInputGroup
                     label="Name"
                     name="name"
                     placeholder="Enter Name"
                     value={name}
-                    onChange={this.onChange}
+                    onChange={(e) => setName(e.target.value)}
                     error={errors.name}
                   />
                   <TextInputGroup
@@ -92,7 +104,7 @@ class EditContact extends Component {
                     type="email"
                     placeholder="Enter Email"
                     value={email}
-                    onChange={this.onChange}
+            onChange={(e) => setEmail(e.target.value)}
                     error={errors.email}
                   />
 
@@ -101,7 +113,7 @@ class EditContact extends Component {
                     name="phone"
                     placeholder="Enter Phone"
                     value={phone}
-                    onChange={this.onChange}
+            onChange={(e) => setPhone(e.target.value)}
                     error={errors.phone}
                   />
                   <input
@@ -112,11 +124,7 @@ class EditContact extends Component {
                 </form>
               </div>
             </div>
-          );
-        }}
-      </Consumer>
-    );
-  }
-}
+  );
+};
 
 export default EditContact;

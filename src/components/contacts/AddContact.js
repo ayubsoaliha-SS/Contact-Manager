@@ -1,73 +1,63 @@
-import React, { Component } from 'react';
-import { Consumer } from '../../context';
+import React, { useState, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Context } from '../../context';
 import TextInputGroup from '../layout/TextInputGroup';
-
 import axios from 'axios';
 
-class AddContact extends Component {
-  state = {
-    name: '',
-    email: '',
-    phone: '',
-    errors: {},
-  };
-  onSubmit = async (dispatch, e) => {
+const AddContact = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const navigate = useNavigate();
+  const { dispatch } = useContext(Context);
+
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const { name, email, phone } = this.state;
+
     // Check For Errors
     if (name === '') {
-      this.setState({ errors: { name: 'Name is required' } });
+      setErrors({ name: 'Name is required' });
       return;
     }
     if (email === '') {
-      this.setState({ errors: { email: 'Email is required' } });
+      setErrors({ email: 'Email is required' });
       return;
     }
     if (phone === '') {
-      this.setState({ errors: { phone: 'Phone is required' } });
+      setErrors({ phone: 'Phone is required' });
       return;
     }
-    const newContact = {
-      name,
-      email,
-      phone,
-    };
+
+    const newContact = { name, email, phone };
     const res = await axios.post(
       'https://jsonplaceholder.typicode.com/users',
       newContact
     );
 
     dispatch({ type: 'ADD_CONTACT', payload: res.data });
-    // Clear State
-    this.setState({
-      name: '',
-      email: '',
-      phone: '',
-      errors: {},
-    });
 
-    this.props.history.push('/');
+    // Clear State
+    setName('');
+    setEmail('');
+    setPhone('');
+    setErrors({});
+
+    navigate('/');
   };
 
-  onChange = (e) => this.setState({ [e.target.name]: e.target.value });
-  render() {
-    const { name, email, phone, errors } = this.state;
-
-    return (
-      <Consumer>
-        {(value) => {
-          const { dispatch } = value;
-          return (
-            <div className="card mb-3">
-              <div className="card-header">Add Contact</div>
-              <div className="card-body">
-                <form onSubmit={this.onSubmit.bind(this, dispatch)}>
+  return (
+    <div className="card mb-3">
+      <div className="card-header">Add Contact</div>
+      <div className="card-body">
+        <form onSubmit={onSubmit}>
                   <TextInputGroup
                     label="Name"
                     name="name"
                     placeholder="Enter Name"
                     value={name}
-                    onChange={this.onChange}
+            onChange={(e) => setName(e.target.value)}
                     error={errors.name}
                   />
                   <TextInputGroup
@@ -76,7 +66,7 @@ class AddContact extends Component {
                     type="email"
                     placeholder="Enter Email"
                     value={email}
-                    onChange={this.onChange}
+            onChange={(e) => setEmail(e.target.value)}
                     error={errors.email}
                   />
 
@@ -85,7 +75,7 @@ class AddContact extends Component {
                     name="phone"
                     placeholder="Enter Phone"
                     value={phone}
-                    onChange={this.onChange}
+            onChange={(e) => setPhone(e.target.value)}
                     error={errors.phone}
                   />
                   <input
@@ -96,11 +86,7 @@ class AddContact extends Component {
                 </form>
               </div>
             </div>
-          );
-        }}
-      </Consumer>
-    );
-  }
-}
+  );
+};
 
 export default AddContact;

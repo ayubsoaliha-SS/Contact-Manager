@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { HashRouter as Router, Route, Switch } from 'react-router-dom';
+import React from 'react';
+import { HashRouter as Router, Route, Routes } from 'react-router-dom';
 import Contacts from './components/contacts/Contacts';
 import AddContact from './components/contacts/AddContact';
 import EditContact from './components/contacts/EditContact';
@@ -13,26 +13,24 @@ import { Provider } from './context';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 
-class App extends Component {
-  render() {
-    return (
-      <Provider>
-        <Router>
-          <div className="App">
-            <Header branding="Contact Manager" />
-            <div className="container">
-              <Switch>
-                <Route exact path="/" component={Contacts} />
-                <Route exact path="/contact/add" component={AddContact} />
-                <Route exact path="/contact/edit/:id" component={EditContact} />
-                <Route exact path="/about" component={About} />
-                <Route component={NotFound} />
-              </Switch>
-            </div>
+function App() {
+  return (
+    <Provider>
+      <Router>
+        <div className="App">
+          <Header branding="Contact Manager" />
+          <div className="container">
+            <Routes>
+              <Route path="/" element={<Contacts />} />
+              <Route path="/contact/add" element={<AddContact />} />
+              <Route path="/contact/edit/:id" element={<EditContact />} />
+              <Route path="/about" element={<About />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
           </div>
-        </Router>
-      </Provider>
-    );
-  }
+        </div>
+      </Router>
+    </Provider>
+  );
 }
 export default App;

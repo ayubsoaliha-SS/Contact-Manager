@@ -1,7 +1,7 @@
-import React, { Component } from 'react';
+import React, { useReducer, useEffect } from 'react';
 import axios from 'axios';
 
-const Context = React.createContext();
+export const Context = React.createContext();
 
 const reducer = (state, action) => {
   switch (action.type) {
@@ -27,31 +27,33 @@ const reducer = (state, action) => {
             : contact
         ),
       };
+    case 'SET_CONTACTS':
+      return {
+        ...state,
+        contacts: action.payload,
+      };
 
     default:
       return state;
   }
 };
 
-export class Provider extends Component {
-  state = {
-    contacts: [],
-    dispatch: (action) => this.setState((state) => reducer(state, action)),
-  };
+export const Provider = ({ children }) => {
+  const [state, dispatch] = useReducer(reducer, { contacts: [] });
 
-  async componentDidMount() {
-    const res = await axios.get('https://jsonplaceholder.typicode.com/users');
+  useEffect(() => {
+    const fetchContacts = async () => {
+      const res = await axios.get('https://jsonplaceholder.typicode.com/users');
+      dispatch({ type: 'SET_CONTACTS', payload: res.data });
+    };
+    fetchContacts();
+  }, []);
 
-    this.setState({ contacts: res.data });
-  }
-
-  render() {
-    return (
-      <Context.Provider value={this.state}>
-        {this.props.children}
-      </Context.Provider>
-    );
-  }
-}
+  return (
+    <Context.Provider value={{ ...state, dispatch }}>
+      {children}
+    </Context.Provider>
+  );
+};
 
 export const Consumer = Context.Consumer;

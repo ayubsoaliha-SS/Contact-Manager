@@ -1,0 +1,43 @@
+.App {
+  /* Set your background image URL here */
+  background-image: url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=1000&q=80');
+  background-repeat: repeat;
+  /* Adjust size to determine how large the tiles are */
+  background-size: 800px auto;
+  
+  /* The animation: runs for 3 seconds, linear speed, and loops infinitely */
+  animation: fastBackgroundLoop 3s linear infinite;
+  
+  /* Ensure it covers the full viewport height */
+  min-height: 100vh;
+  
+  /* Optional: Adds a white, semi-transparent overlay to ensure your contacts stay readable */
+  background-color: rgba(255, 255, 255, 0.7);
+  background-blend-mode: overlay;
+}
+
+@keyframes fastBackgroundLoop {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    /* Shifts the background exactly the width of one tile (800px) to make the loop seamless */
+    background-position: -800px -800px;
+  }
+}
+
+.form-control::placeholder {
+  color: #367588; /* Teal Blue */
+  opacity: 1; /* Firefox lowers placeholder opacity by default */
+}
+
+.btn-light:hover {
+  background-color: teal;
+  border-color: teal;
+  color: white;
+}
+
+.card {
+  font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  /* font-style: italic; */ /* Uncomment this line if you want the text to be italicized */
+}
